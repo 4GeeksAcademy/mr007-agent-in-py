@@ -1,0 +1,17 @@
+id,name,quantity,price,reorder_threshold
+1,Whole Milk (1L),24,1.2,10
+2,Oat Milk (1L),6,2.1,8
+3,Coconut Milk (1L),4,2.4,5
+4,Almond Milk (1L),9,2.3,5
+5,Espresso Blend Beans (1kg),12,18.5,4
+6,Colombian Single Origin Beans (1kg),3,21.0,4
+7,Ethiopian Yirgacheffe Beans (1kg),5,24.0,3
+8,Decaf Beans (1kg),2,19.0,2
+9,All-Purpose Flour (5kg),7,6.5,3
+10,Butter (1kg),5,9.8,4
+11,Granulated Sugar (5kg),6,5.9,2
+12,Eggs (30-pack),4,7.2,3
+13,Dark Chocolate Chips (1kg),13,11.5,2
+14,Vanilla Extract (250ml),3,14.0,2
+15,Baking Powder (500g),4,3.8,2
+16,Paper Cups 12oz (50-pack),15,4.5,6
