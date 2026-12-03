@@ -11,3 +11,6 @@ venv/
 
 # OS / editor
 .DS_Store
+
+# Local data
+conversation_log.csv
