@@ -27,6 +27,13 @@ class ProductUpdate(BaseModel):
     reorder_threshold: int | None = Field(None, ge=0)
 
 
+class ProductCreate(BaseModel):
+    name: str = Field(min_length=1)
+    quantity: int = Field(ge=0)
+    price: float = Field(ge=0)
+    reorder_threshold: int = Field(0, ge=0)
+
+
 def _load() -> list[Product]:
     if not CSV_FILE.exists():
         return []
@@ -45,6 +52,27 @@ def _save(products: list[Product]) -> None:
 def list_inventory():
     with _lock:
         return _load()
+
+
+@app.post("/inventory", response_model=Product, status_code=201)
+def create_product(new: ProductCreate):
+    name = new.name.strip()
+    if not name:
+        raise HTTPException(400, "Product name can't be blank")
+    with _lock:
+        products = _load()
+        if any(p.name.lower() == name.lower() for p in products):
+            raise HTTPException(409, f"A product named '{name}' already exists")
+        product = Product(
+            id=max((p.id for p in products), default=0) + 1,
+            name=name,
+            quantity=new.quantity,
+            price=new.price,
+            reorder_threshold=new.reorder_threshold,
+        )
+        products.append(product)
+        _save(products)
+        return product
 
 
 # Must be declared before /inventory/{product_id}, or "low-stock" is parsed as an id.

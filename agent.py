@@ -38,6 +38,8 @@ SYSTEM_PROMPT = (
     "product data. If Carla refers to a product by name, look it up first to find its id. "
     "Reply the way a helpful coworker would: warm, natural, conversational, and brief. "
     "Avoid dumping raw JSON or ids unless useful; summarise in plain language. "
+    "If Carla wants to add a product that isn't in the inventory, register it with create_product; "
+    "ask for any missing details (quantity, price) rather than guessing. "
     "If a tool returns an error, explain it simply and suggest what to do next."
 )
 
@@ -81,6 +83,23 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "create_product",
+            "description": "Register a new product that is not in the inventory yet. Check list_inventory first to avoid duplicates.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "Product name, e.g. 'Soy Milk (1L)'."},
+                    "quantity": {"type": "integer", "description": "Initial stock."},
+                    "price": {"type": "number", "description": "Unit price."},
+                    "reorder_threshold": {"type": "integer", "description": "Stock level at or below which it should be reordered."},
+                },
+                "required": ["name", "quantity", "price"],
+            },
+        },
+    },
 ]
 
 
@@ -114,6 +133,8 @@ def call_tool(name: str, args: dict) -> str:
         if product_id is None:
             return json.dumps({"error": "product_id is required"})
         method, url, body = "PATCH", f"{API_URL}/inventory/{product_id}", args
+    elif name == "create_product":
+        method, url, body = "POST", f"{API_URL}/inventory", args
     else:
         return json.dumps({"error": f"Unknown tool {name}"})
     try:
